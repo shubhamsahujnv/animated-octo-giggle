@@ -111,7 +111,7 @@ export function Baseline() {
       />
 
       <div className={u.cols} style={{ marginTop: 18 }}>
-        <section className={u.panel}>
+        <section className={u.panel} data-reveal>
           <div className={u.panelHead}>
             <h2 className={u.h2}>Screening</h2>
             <p className={u.hint}>
@@ -138,7 +138,7 @@ export function Baseline() {
         </section>
 
         <div>
-          <section className={u.panel}>
+          <section className={u.panel} data-reveal>
             <div className={u.panelHead}>
               <h2 className={u.h2}>Reporting year</h2>
             </div>
@@ -215,7 +215,7 @@ export function Baseline() {
             </p>
           </section>
 
-          <section className={u.panel}>
+          <section className={u.panel} data-reveal>
             <div className={u.panelHead}>
               <h2 className={u.h2}>Largest lines</h2>
             </div>

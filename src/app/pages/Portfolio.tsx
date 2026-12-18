@@ -67,7 +67,7 @@ export function Portfolio() {
         ]}
       />
 
-      <section className={u.panel} style={{ marginTop: 18 }}>
+      <section className={u.panel} data-reveal style={{ marginTop: 18 }}>
         <div className={u.panelHead}>
           <h2 className={u.h2}>Sites</h2>
           <p className={u.hint}>Select one to make it the active site everywhere.</p>
@@ -145,7 +145,7 @@ export function Portfolio() {
         </div>
       </section>
 
-      <section className={u.panel}>
+      <section className={u.panel} data-reveal>
         <div className={u.panelHead}>
           <h2 className={u.h2}>Add a site</h2>
         </div>

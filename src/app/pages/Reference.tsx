@@ -114,7 +114,7 @@ export function MethodologyLibrary() {
     <>
       <PageHead path="/methodology" title="What every number here is measured against." />
 
-      <section className={u.panel}>
+      <section className={u.panel} data-reveal>
         <div className={u.panelHead}>
           <div className={u.btnRow} style={{ marginTop: 0 }}>
             {(["standards", "factors", "scoring"] as const).map((t) => (
@@ -332,7 +332,7 @@ export function HowThisWorks() {
 
       <ol className={u.list} style={{ counterReset: "none" }}>
         {JOURNEY.map((j) => (
-          <li className={u.panel} key={j.title} style={{ marginBottom: 18 }}>
+          <li className={u.panel} data-reveal key={j.title} style={{ marginBottom: 18 }}>
             <div className={u.panelHead}>
               <h2 className={u.h2}>
                 {j.step ? (
@@ -361,7 +361,7 @@ export function HowThisWorks() {
         ))}
       </ol>
 
-      <section className={u.panel}>
+      <section className={u.panel} data-reveal>
         <div className={u.panelHead}>
           <h2 className={u.h2}>Start over</h2>
         </div>

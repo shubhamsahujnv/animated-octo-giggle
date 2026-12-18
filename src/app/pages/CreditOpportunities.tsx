@@ -32,7 +32,7 @@ export function CreditOpportunities() {
       <SitePicker />
 
       {projects.length === 0 ? (
-        <section className={u.panel}>
+        <section className={u.panel} data-reveal>
           <Empty>
             No projects at this site yet. <a href="#/add-project">Add one</a>{" "}
             and it can be scored here.
@@ -42,7 +42,7 @@ export function CreditOpportunities() {
 
       {project ? (
         <>
-          <section className={u.panel}>
+          <section className={u.panel} data-reveal>
             <div className={u.panelHead}>
               <h2 className={u.h2}>Project</h2>
               <p className={u.hint}>
@@ -105,7 +105,7 @@ export function CreditOpportunities() {
 
           <Score project={project} evidenced={evidenced} price={Number(price) || 0} />
 
-          <section className={u.panel}>
+          <section className={u.panel} data-reveal>
             <div className={u.panelHead}>
               <h2 className={u.h2}>Criteria</h2>
               <p className={u.hint}>
@@ -115,7 +115,7 @@ export function CreditOpportunities() {
             </div>
             <ul className={u.list}>
               {CRITERIA.map((c) => (
-                <li key={c.key} style={{ padding: "16px 0", borderBottom: "1px solid var(--border-light)" }}>
+                <li key={c.key} className={u.criterion}>
                   <div className={u.panelHead} style={{ marginBottom: 8 }}>
                     <strong>{c.label}</strong>
                     <span className={u.pill}>{c.weight} points</span>
@@ -128,7 +128,7 @@ export function CreditOpportunities() {
                     step={1}
                     value={project[c.key]}
                     onChange={(e) => setScore(c.key, Number(e.target.value))}
-                    style={{ width: "100%", accentColor: "var(--tgs-teal)" }}
+                    className={u.range}
                     aria-label={c.label}
                   />
                   <p className={u.hint} style={{ marginTop: 6 }}>
@@ -141,7 +141,7 @@ export function CreditOpportunities() {
         </>
       ) : null}
 
-      <section className={u.panel}>
+      <section className={u.panel} data-reveal>
         <div className={u.panelHead}>
           <h2 className={u.h2}>The bands</h2>
         </div>
@@ -180,7 +180,7 @@ function Score({
 
   return (
     <>
-      <section className={u.panel}>
+      <section className={u.panel} data-reveal>
         <div className={u.panelHead}>
           <h2 className={u.h2}>{project.name}</h2>
           <span
@@ -196,9 +196,9 @@ function Score({
           </span>
         </div>
 
-        <div className={u.figureValue} style={{ fontSize: "clamp(3rem, 7vw, 5rem)" }}>
+        <div className={u.score}>
           {score.total}
-          <span style={{ fontSize: "0.3em", color: "var(--ink-dark-muted)" }}> / 100</span>
+          <span className={u.scoreOf}> / 100</span>
         </div>
         <div className={u.bar} style={{ height: 12, margin: "12px 0 16px" }}>
           <i style={{ width: `${score.total}%` }} />
@@ -236,7 +236,7 @@ function Score({
         </div>
       </section>
 
-      <section className={u.panel}>
+      <section className={u.panel} data-reveal>
         <div className={u.panelHead}>
           <h2 className={u.h2}>If the credits land</h2>
         </div>

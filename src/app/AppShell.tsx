@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { ROUTES } from "./routes";
 import s from "./AppShell.module.css";
 import { Logo } from "../components/Logo";
+import { ScrollProgress } from "../components/ScrollProgress";
+import { useReveal } from "../lib/useReveal";
 
 const FOOT_COLS: { title: string; items: { label: string; href: string }[] }[] = [
   {
@@ -40,13 +42,16 @@ export function AppShell({
   route: string;
   children: ReactNode;
 }) {
+  const mainRef = useReveal<HTMLElement>(70);
+
   return (
-    <div className={s.shell} data-surface="light">
+    <div className={s.shell}>
+      <ScrollProgress />
       <header className={s.top}>
         <div className={s.topInner}>
           <div className={s.brandRow}>
             <a href="#/" aria-label="TheGreensolve, back to the home page">
-              <Logo tone="teal" />
+              <Logo />
             </a>
             <span className={s.workspaceTag}>
               <b>Workspace</b>
@@ -83,12 +88,14 @@ export function AppShell({
         </div>
       </header>
 
-      <main className={s.main}>{children}</main>
+      <main className={s.main} ref={mainRef} key={route}>
+        {children}
+      </main>
 
       <footer className={s.foot}>
         <div className={s.footInner}>
           <div className={s.footBrand}>
-            <Logo tone="teal" />
+            <Logo />
             <p>
               Measure it, compare it, reduce it, get it reviewed. Every module
               here runs in your browser — nothing you enter is sent anywhere.

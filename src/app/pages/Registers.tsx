@@ -95,7 +95,7 @@ export function Documents() {
       />
 
       <div className={u.cols} style={{ marginTop: 18 }}>
-        <section className={u.panel}>
+        <section className={u.panel} data-reveal>
           <div className={u.panelHead}>
             <h2 className={u.h2}>Register</h2>
             <p className={u.hint}>Click a status to move it along.</p>
@@ -154,7 +154,7 @@ export function Documents() {
           )}
         </section>
 
-        <section className={u.panel}>
+        <section className={u.panel} data-reveal>
           <div className={u.panelHead}>
             <h2 className={u.h2}>Record a document</h2>
           </div>
@@ -272,7 +272,7 @@ export function Permits() {
       />
 
       <div className={u.cols} style={{ marginTop: 18 }}>
-        <section className={u.panel}>
+        <section className={u.panel} data-reveal>
           <div className={u.panelHead}>
             <h2 className={u.h2}>Register</h2>
             <p className={u.hint}>Click a status to move it along.</p>
@@ -347,7 +347,7 @@ export function Permits() {
           )}
         </section>
 
-        <section className={u.panel}>
+        <section className={u.panel} data-reveal>
           <div className={u.panelHead}>
             <h2 className={u.h2}>Track a consent</h2>
           </div>

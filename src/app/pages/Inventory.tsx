@@ -77,7 +77,7 @@ export function Inventory() {
       </p>
 
       <div className={u.cols}>
-        <section className={u.panel}>
+        <section className={u.panel} data-reveal>
           <div className={u.panelHead}>
             <h2 className={u.h2}>Activity data</h2>
             <p className={u.hint}>
@@ -162,7 +162,7 @@ export function Inventory() {
           )}
         </section>
 
-        <section className={u.panel}>
+        <section className={u.panel} data-reveal>
           <div className={u.panelHead}>
             <h2 className={u.h2}>Add a line</h2>
           </div>
@@ -250,7 +250,7 @@ export function Inventory() {
         </section>
       </div>
 
-      <section className={u.panel}>
+      <section className={u.panel} data-reveal>
         <div className={u.panelHead}>
           <h2 className={u.h2}>Totals</h2>
           <p className={u.hint}>

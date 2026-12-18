@@ -100,7 +100,7 @@ export function TgsReview() {
       />
 
       <div className={u.cols} style={{ marginTop: 18 }}>
-        <section className={u.panel}>
+        <section className={u.panel} data-reveal>
           <div className={u.panelHead}>
             <h2 className={u.h2}>Readiness</h2>
             <span
@@ -129,7 +129,7 @@ export function TgsReview() {
         </section>
 
         <div>
-          <section className={u.panel}>
+          <section className={u.panel} data-reveal>
             <div className={u.panelHead}>
               <h2 className={u.h2}>Prepare the pack</h2>
             </div>
@@ -159,7 +159,7 @@ export function TgsReview() {
             </form>
           </section>
 
-          <section className={u.panel}>
+          <section className={u.panel} data-reveal>
             <div className={u.panelHead}>
               <h2 className={u.h2}>Prepared packs</h2>
             </div>

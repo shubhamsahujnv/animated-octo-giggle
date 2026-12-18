@@ -10,6 +10,9 @@
 }
 
 html {
+  /* The whole site is dark, so native selects, options, scrollbars and
+     focus rings should be too. */
+  color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
 }

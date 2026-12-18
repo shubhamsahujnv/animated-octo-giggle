@@ -5,7 +5,7 @@ import { update, useStore } from "./store";
 export function PageHead({ path, title }: { path: string; title: string }) {
   const route = ROUTE_BY_PATH.get(path);
   return (
-    <header className={u.head}>
+    <header className={u.head} data-reveal>
       <span className={u.eyebrow}>
         {route?.step ? `Step ${route.step} · ` : ""}
         {route?.label ?? "Workspace"}
@@ -46,7 +46,7 @@ export function Figures({
   items: { value: string; label: string }[];
 }) {
   return (
-    <div className={u.figures}>
+    <div className={u.figures} data-reveal>
       {items.map((f) => (
         <div className={u.figure} key={f.label}>
           <span className={u.figureValue}>{f.value}</span>

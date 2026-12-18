@@ -1,57 +1,69 @@
-/* Shared chrome for every workspace page. Light surface, same tokens as the
-   marketing site, nothing bespoke per page. */
+/* Shared chrome for every workspace page, in the home page's language:
+   dark canopy surfaces, Space Grotesk display, mono eyebrows, gold for
+   anything that acts. */
 
 .head {
   display: grid;
-  gap: 14px;
-  margin-bottom: clamp(26px, 3.4vw, 44px);
-  max-width: 68ch;
+  gap: clamp(14px, 1.6vw, 20px);
+  margin-bottom: clamp(32px, 4vw, 56px);
+  max-width: 72ch;
 }
 
 .eyebrow {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-dark-muted);
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.75em;
+  font-family: var(--mono);
+  font-size: var(--eyebrow);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tgs-gold);
 }
 
 .eyebrow::before {
   content: "";
-  width: 22px;
+  width: 1.9em;
   height: 1px;
   background: currentColor;
+  opacity: 0.55;
 }
 
 .h1 {
   margin: 0;
   font-family: var(--display);
   font-weight: 700;
-  font-size: clamp(2rem, 3.6vw, 3.1rem);
-  line-height: 1.04;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.2rem, 4.6vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  max-width: 20ch;
 }
 
 .lead {
   margin: 0;
-  color: var(--ink-dark-muted);
-  font-size: clamp(1rem, 1.15vw, 1.12rem);
+  color: var(--ink-muted);
+  font-size: var(--copy);
   line-height: 1.6;
+  max-width: 54ch;
 }
 
+/* ── Panels ───────────────────────────────────────────────────────────── */
 .panel {
-  background: var(--surface-light);
-  border: 1px solid var(--border-light);
-  border-radius: 16px;
-  padding: clamp(18px, 2.2vw, 28px);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    168deg,
+    rgba(10, 78, 74, 0.85) 0%,
+    rgba(2, 64, 61, 0.55) 58%,
+    rgba(10, 78, 74, 0.7) 100%
+  );
+  border: 1px solid var(--border);
+  border-radius: clamp(20px, 2vw, 28px);
+  padding: clamp(22px, 2.6vw, 34px);
 }
 
 .panel + .panel {
-  margin-top: 18px;
+  margin-top: clamp(16px, 1.8vw, 24px);
 }
 
 .panelHead {
@@ -59,28 +71,28 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px 20px;
-  margin-bottom: 18px;
+  gap: 10px 24px;
+  margin-bottom: clamp(18px, 2vw, 24px);
 }
 
 .h2 {
   margin: 0;
   font-family: var(--display);
   font-weight: 600;
-  font-size: clamp(1.15rem, 1.5vw, 1.4rem);
-  letter-spacing: -0.01em;
+  font-size: clamp(1.2rem, 1.7vw, 1.55rem);
+  letter-spacing: -0.03em;
 }
 
 .hint {
   margin: 0;
-  color: var(--ink-dark-muted);
-  font-size: 0.9rem;
-  line-height: 1.55;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
 }
 
 .cols {
   display: grid;
-  gap: 18px;
+  gap: clamp(16px, 1.8vw, 24px);
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   align-items: start;
 }
@@ -94,20 +106,23 @@
 /* ── Form ─────────────────────────────────────────────────────────────── */
 .grid {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
 }
 
 .field {
   display: grid;
-  gap: 6px;
+  gap: 7px;
   min-width: 0;
 }
 
 .field > span {
-  font-size: 0.82rem;
+  font-family: var(--mono);
+  font-size: 10.5px;
   font-weight: 500;
-  color: var(--ink-dark-muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
 }
 
 .input,
@@ -115,70 +130,81 @@
   width: 100%;
   min-width: 0;
   font: inherit;
-  font-size: 0.97rem;
-  color: var(--ink-dark);
-  background: var(--bg-light);
-  border: 1.5px solid var(--border-light);
-  border-radius: 10px;
-  padding: 10px 12px;
-  transition: border-color 180ms ease;
+  font-size: 0.98rem;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 13px;
+  transition:
+    border-color 200ms var(--ease),
+    background 200ms var(--ease);
+}
+
+.input::placeholder {
+  color: var(--ink-faint);
+  opacity: 0.7;
+}
+
+.input:hover,
+.select:hover {
+  border-color: var(--border-strong);
 }
 
 .input:focus-visible,
 .select:focus-visible {
   outline: none;
-  border-color: var(--tgs-teal);
+  border-color: var(--tgs-gold);
+  background: rgba(226, 255, 77, 0.06);
+}
+
+.range {
+  width: 100%;
+  accent-color: var(--tgs-gold);
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font: inherit;
+  font-family: var(--display);
+  font-size: 1rem;
   font-weight: 600;
-  font-size: 0.95rem;
-  padding: 11px 20px;
-  border-radius: 999px;
-  border: 1.5px solid var(--tgs-teal);
-  background: var(--tgs-teal);
-  color: var(--tgs-gold);
+  letter-spacing: -0.025em;
+  padding: 14px 28px;
+  border-radius: var(--pill);
+  border: 1px solid var(--tgs-gold);
+  background: var(--tgs-gold);
+  color: var(--tgs-teal);
   cursor: pointer;
+  text-decoration: none;
   transition:
-    background 200ms ease,
-    translate 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 200ms var(--ease),
+    translate 420ms var(--ease),
+    background 220ms var(--ease),
+    border-color 220ms var(--ease);
 }
 
 .btn:hover {
-  background: var(--tgs-deep);
-  translate: 0 -2px;
+  transform: scale(1.04);
 }
 
 .btnGhost {
   background: transparent;
-  color: var(--tgs-teal);
-  border-color: var(--border-light);
+  color: var(--ink);
+  border-color: var(--border-strong);
 }
 
 .btnGhost:hover {
-  background: var(--surface-light-2);
-  border-color: var(--tgs-teal);
-}
-
-.btnGold {
-  background: var(--tgs-gold);
+  background: var(--glass);
   border-color: var(--tgs-gold);
-  color: var(--tgs-teal);
-}
-
-.btnGold:hover {
-  background: #d6f531;
 }
 
 .btnRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 18px;
+  gap: 12px;
+  margin-top: clamp(18px, 2vw, 26px);
   align-items: center;
 }
 
@@ -188,28 +214,31 @@
   background: none;
   border: 0;
   padding: 0;
-  color: var(--ink-dark-muted);
+  color: var(--ink-faint);
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
+  transition: color 200ms var(--ease);
 }
 
 .linkBtn:hover {
-  color: var(--tgs-teal);
+  color: var(--tgs-gold);
 }
 
 /* ── Table ────────────────────────────────────────────────────────────── */
 .tableWrap {
   overflow-x: auto;
-  margin: 0 calc(-1 * clamp(18px, 2.2vw, 28px));
-  padding: 0 clamp(18px, 2.2vw, 28px);
+  margin: 0 calc(-1 * clamp(22px, 2.6vw, 34px));
+  padding: 0 clamp(22px, 2.6vw, 34px);
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.93rem;
-  min-width: 620px;
+  font-size: 0.94rem;
+  /* Wide enough that columns keep their shape; the wrapper scrolls when the
+     screen cannot take it, rather than crushing every cell. */
+  min-width: 760px;
 }
 
 .table th {
@@ -217,18 +246,26 @@
   font-family: var(--mono);
   font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ink-dark-muted);
-  padding: 0 14px 10px 0;
-  border-bottom: 1px solid var(--border-light);
+  color: var(--ink-faint);
+  padding: 0 16px 12px 0;
+  border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 
 .table td {
-  padding: 12px 14px 12px 0;
-  border-bottom: 1px solid var(--border-light);
+  padding: 14px 16px 14px 0;
+  border-bottom: 1px solid var(--hairline);
   vertical-align: top;
+}
+
+.table tbody tr {
+  transition: background 220ms var(--ease);
+}
+
+.table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .table tbody tr:last-child td {
@@ -247,9 +284,13 @@
 
 .empty {
   margin: 0;
-  padding: 26px 0;
-  color: var(--ink-dark-muted);
-  font-size: 0.95rem;
+  padding: 28px 0;
+  color: var(--ink-muted);
+  font-size: 0.96rem;
+}
+
+.empty a {
+  color: var(--tgs-gold);
 }
 
 /* ── Figures ──────────────────────────────────────────────────────────── */
@@ -258,99 +299,100 @@
 .figures {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
-  background: var(--border-light);
-  border: 1px solid var(--border-light);
-  border-radius: 14px;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: clamp(18px, 1.8vw, 24px);
   overflow: hidden;
 }
 
 .figure {
-  flex: 1 1 150px;
+  flex: 1 1 160px;
   min-width: 0;
-  background: var(--surface-light);
-  padding: 16px 18px;
+  background: var(--surface);
+  padding: clamp(18px, 2vw, 26px);
   display: grid;
-  gap: 4px;
+  gap: 6px;
 }
 
 .figureValue {
   font-family: var(--display);
   font-weight: 700;
-  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-size: clamp(1.7rem, 2.8vw, 2.5rem);
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 
 .figureLabel {
-  font-size: 0.82rem;
-  color: var(--ink-dark-muted);
-  line-height: 1.4;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
 }
 
 /* ── Bars, pills, notices ─────────────────────────────────────────────── */
 .bar {
   height: 8px;
-  border-radius: 999px;
-  background: var(--surface-light-2);
+  border-radius: var(--pill);
+  background: rgba(255, 255, 255, 0.1);
   overflow: hidden;
 }
 
 .bar i {
   display: block;
   height: 100%;
-  border-radius: 999px;
-  background: var(--tgs-teal);
-  transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: var(--pill);
+  background: linear-gradient(90deg, var(--good), var(--tgs-gold));
+  transition: width 900ms var(--ease);
 }
 
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border-light);
-  background: var(--bg-light);
+  padding: 4px 12px;
+  border-radius: var(--pill);
+  border: 1px solid var(--border);
+  background: var(--glass);
+  color: var(--ink-muted);
   font-family: var(--mono);
   font-size: 10.5px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 .pillGood {
-  border-color: #9dcfae;
-  background: #eef8f1;
-  color: #27603c;
+  border-color: rgba(143, 208, 163, 0.45);
+  background: rgba(143, 208, 163, 0.12);
+  color: var(--good);
 }
 
 .pillWarn {
-  border-color: #e4cf96;
-  background: #fbf4e2;
-  color: #6d5519;
+  border-color: rgba(226, 255, 77, 0.38);
+  background: rgba(226, 255, 77, 0.1);
+  color: var(--tgs-gold);
 }
 
 .pillBad {
-  border-color: #e3b4ad;
-  background: #fbeeec;
-  color: #7a3a31;
+  border-color: rgba(226, 150, 140, 0.4);
+  background: rgba(226, 150, 140, 0.12);
+  color: #e8a79c;
 }
 
 .notice {
-  margin: 0 0 18px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--border-light);
-  background: var(--surface-light-2);
-  color: var(--ink-dark-muted);
-  font-size: 0.88rem;
-  line-height: 1.55;
+  margin: 0 0 clamp(20px, 2.4vw, 30px);
+  padding: 16px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(226, 255, 77, 0.22);
+  background: rgba(226, 255, 77, 0.055);
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
 }
 
 .notice b {
-  color: var(--tgs-teal);
+  color: var(--tgs-gold);
   font-weight: 600;
 }
 
@@ -359,15 +401,14 @@
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 12px;
 }
 
 .listItem {
   display: flex;
-  gap: 12px;
+  gap: 14px;
   align-items: flex-start;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--border-light);
+  padding: 16px 0;
+  border-bottom: 1px solid var(--hairline);
 }
 
 .listItem:last-child {
@@ -376,19 +417,46 @@
 
 .check {
   flex: 0 0 auto;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   display: grid;
   place-items: center;
+  font-family: var(--mono);
   font-size: 11px;
-  font-weight: 700;
-  background: var(--surface-light-2);
-  color: var(--ink-dark-muted);
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--ink-faint);
   margin-top: 1px;
 }
 
 .checkOn {
   background: var(--tgs-gold);
   color: var(--tgs-teal);
+}
+
+/* A scored criterion row, which needs more room than a list item. */
+.criterion {
+  padding: clamp(18px, 2vw, 24px) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.criterion:last-child {
+  border-bottom: 0;
+}
+
+.score {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(3.4rem, 8vw, 6rem);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--tgs-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreOf {
+  font-size: 0.26em;
+  letter-spacing: -0.02em;
+  color: var(--ink-faint);
 }

@@ -63,6 +63,11 @@ bar, each on its own route, sharing one state.
 | `#/methodology` | The standards, the factor pack and the scoring model |
 | `#/how-this-works` | The four steps, and the button that clears everything |
 
+- **Same skin as the home page.** The canopy gradient, Space Grotesk display
+  with the mono gold eyebrow, the card-gradient panels, the gold pill button
+  and the scroll-reveals all come from the marketing side; only the tab bar's
+  *shape* is borrowed from the product. `color-scheme: dark` on `html` keeps
+  native selects, options and scrollbars in the same key.
 - **Hash routes, not history routes.** `#/inventory` deep-links correctly from
   any static host, including one that cannot rewrite unknown paths.
 - **Lazy-loaded.** The workspace is a separate chunk, so a visitor who only

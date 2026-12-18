@@ -77,7 +77,7 @@ export function AddProject() {
       <SitePicker />
 
       <div className={u.cols}>
-        <section className={u.panel}>
+        <section className={u.panel} data-reveal>
           <div className={u.panelHead}>
             <h2 className={u.h2}>Project details</h2>
           </div>
@@ -196,7 +196,7 @@ export function AddProject() {
           </form>
         </section>
 
-        <section className={u.panel}>
+        <section className={u.panel} data-reveal>
           <div className={u.panelHead}>
             <h2 className={u.h2}>Projects at this site</h2>
           </div>
