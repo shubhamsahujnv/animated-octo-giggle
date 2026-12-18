@@ -1,4 +1,6 @@
 import s from "./Logo.module.css";
+import markCream from "../assets/tgs-cream.png";
+import markTeal from "../assets/tgs-teal.png";
 
 /**
  * The real TGS lockup: the leaf "tgs" mark from thegreensolve.com plus the
@@ -17,7 +19,7 @@ export function Logo({
     <span className={`${className ?? ""} ${s.lockup}`} data-tone={tone}>
       <img
         className={s.mark}
-        src={tone === "teal" ? "/tgs-teal.png" : "/tgs-cream.png"}
+        src={tone === "teal" ? markTeal : markCream}
         width={326}
         height={237}
         alt=""
