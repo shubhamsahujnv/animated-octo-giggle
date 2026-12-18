@@ -1,0 +1,25 @@
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.52em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.lockup[data-tone="teal"] {
+  color: var(--ink-dark);
+}
+
+.mark {
+  width: auto;
+  height: 1.52em;
+  flex: none;
+}
+
+.word {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1em;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}

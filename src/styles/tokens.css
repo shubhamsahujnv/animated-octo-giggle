@@ -1,0 +1,123 @@
+/* ── TheGreensolve design tokens ──────────────────────────────────────────
+   Colours and type are taken from the live thegreensolve.com stylesheet
+   (--tgs-teal #02403D, --tgs-gold #E2FF4D, DM Sans / Space Grotesk /
+   IBM Plex Mono).
+
+   Hero geometry uses design pixels: 1 design px = var(--u). Desktop is drawn
+   at 1440 x 900, mobile at 415 x 900, both shrinking to fit viewports shorter
+   than 760 design px.
+   ─────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --u: min(100vw / 1440, 100svh / 760);
+
+  /* ── Brand ─────────────────────────────────────────────────────────── */
+  --tgs-teal: #02403d;
+  --tgs-deep: #01302e;
+  --tgs-gold: #e2ff4d;
+  --accent-soft: #f0fbcf;
+
+  /* Dark surfaces (the site's dark theme ladder) */
+  --bg: #01302e;
+  --surface: #02403d;
+  --surface-2: #0a4e4a;
+  --border: #155c57;
+  --border-strong: #2a6f69;
+
+  /* Light surfaces */
+  --bg-light: #fffdf8;
+  --surface-light: #ffffff;
+  --surface-light-2: #f5f1ea;
+  --border-light: #e6ded6;
+
+  /* Ink */
+  --ink: #f7f4ee;
+  --ink-muted: #d8cac3;
+  --ink-faint: #a99b9c;
+  --ink-dark: #02403d;
+  --ink-dark-muted: #665458;
+
+  --good: #8fd0a3;
+  --white: #ffffff;
+  --black: #000000;
+
+  /* Hero sky ladder, mixed from the brand teals */
+  --sky-0: #176059;
+  --sky-1: #0d524c;
+  --sky-2: #02403d;
+  --sky-3: #01302e;
+  --sky-4: #011f1e;
+
+  --canopy: radial-gradient(
+    ellipse 100% 100% at 50% 100%,
+    var(--sky-0) 0%,
+    var(--sky-1) 27.5%,
+    var(--sky-2) 55%,
+    var(--sky-3) 77.5%,
+    var(--sky-4) 100%
+  );
+
+  /* Glass */
+  --glass: rgba(255, 255, 255, 0.06);
+  --glass-strong: rgba(255, 255, 255, 0.15);
+  --edge: rgba(255, 255, 255, 0.75);
+  --edge-soft: rgba(255, 255, 255, 0.12);
+  --cursor: rgba(226, 255, 77, 0.45);
+
+  --hairline: rgba(247, 244, 238, 0.14);
+  --hairline-dark: rgba(2, 64, 61, 0.14);
+
+  --shadow: 0 1px 2px rgba(2, 64, 61, 0.06), 0 6px 20px -8px rgba(2, 64, 61, 0.18);
+
+  /* ── Type ──────────────────────────────────────────────────────────── */
+  --display: "Space Grotesk", Helvetica, sans-serif;
+  --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --display-1: calc(138 * var(--u));
+  --display-2: calc(138 * var(--u));
+  --body-size: calc(20 * var(--u));
+  --body-leading: calc(26 * var(--u));
+  --small-size: calc(16 * var(--u));
+  --nav-size: calc(14 * var(--u));
+  --btn-size: calc(17 * var(--u));
+
+  /* ── Spacing and shape ─────────────────────────────────────────────── */
+  --edge-pad: calc(28 * var(--u));
+  --pill: 99px;
+  --radius: 14px;
+  --nav-h: calc(50 * var(--u));
+
+  /* Fluid scale for the scrolling sections below the hero */
+  --page-pad: clamp(20px, 4.6vw, 64px);
+  --h2: clamp(2rem, 4.05vw, 3.7rem);
+  --h3: clamp(1.25rem, 1.95vw, 1.72rem);
+  --copy: clamp(0.98rem, 1.08vw, 1.12rem);
+  --eyebrow: clamp(0.68rem, 0.8vw, 0.76rem);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --u: min(100vw / 415, 100svh / 760);
+
+    --display-1: calc(60 * var(--u));
+    --display-2: calc(60 * var(--u));
+    --body-size: calc(16 * var(--u));
+    --body-leading: calc(22 * var(--u));
+    --small-size: calc(14 * var(--u));
+    --nav-size: calc(16 * var(--u));
+
+    --edge-pad: calc(20 * var(--u));
+
+    --canopy: radial-gradient(
+      ellipse 263% 100% at 50% 100%,
+      var(--sky-0) 0%,
+      var(--sky-1) 15.9%,
+      var(--sky-2) 31.8%,
+      var(--sky-3) 58.4%,
+      var(--sky-4) 85%
+    );
+  }
+}

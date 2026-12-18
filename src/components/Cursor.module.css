@@ -1,0 +1,27 @@
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  min-width: 26px;
+  min-height: 26px;
+  border-radius: 50%;
+  background: var(--cursor);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0;
+  transition: opacity 200ms linear;
+  will-change: transform;
+}
+
+.visible {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor {
+    display: none;
+  }
+}
