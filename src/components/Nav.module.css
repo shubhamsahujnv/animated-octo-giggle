@@ -205,3 +205,41 @@
     animation: none;
   }
 }
+
+/* Right-hand cluster: the workspace entry sits beside the menu button rather
+   than inside the pill, which is already full. */
+.right {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  flex: none;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  height: var(--nav-h);
+  padding: 0 calc(22 * var(--u));
+  border-radius: var(--pill);
+  background: var(--tgs-gold);
+  color: var(--tgs-teal);
+  font-size: var(--nav-size);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background 200ms var(--ease),
+    translate 320ms var(--ease);
+}
+
+.cta:hover {
+  background: #d6f531;
+  translate: 0 -2px;
+}
+
+@media (max-width: 1180px) {
+  .cta {
+    display: none;
+  }
+}

@@ -38,20 +38,15 @@ const H = 1024;
 const landTopo = JSON.parse(
   readFileSync(join(root, "node_modules/world-atlas/land-50m.json"), "utf8"),
 );
-const countryTopo = JSON.parse(
-  readFileSync(join(root, "node_modules/world-atlas/countries-50m.json"), "utf8"),
-);
 
 const land = feature(landTopo, landTopo.objects.land);
-// Interior borders only: a === b would also draw every coastline twice.
-const borders = mesh(countryTopo, countryTopo.objects.countries, (a, b) => a !== b);
 const coast = mesh(landTopo, landTopo.objects.land);
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
 
 const dataUrl = await page.evaluate(
-  ({ W, H, land, borders, coast }) => {
+  ({ W, H, land, coast }) => {
     const make = () => {
       const c = document.createElement("canvas");
       c.width = W;
@@ -95,16 +90,14 @@ const dataUrl = await page.evaluate(
     sc.filter = "blur(14px)";
     sc.drawImage(landCanvas, 0, 0);
 
-    // B — national borders and the coastline, hairline.
+    // B — the coastline alone. No political borders: this is a planet, not
+    // an atlas, and country lines read as clutter at this scale.
     const lineCanvas = make();
     const bc = lineCanvas.getContext("2d");
     bc.strokeStyle = "#fff";
     bc.lineJoin = "round";
     bc.lineCap = "round";
-    bc.lineWidth = 1.15;
-    trace(bc, borders);
-    bc.stroke();
-    bc.lineWidth = 1.4;
+    bc.lineWidth = 1.3;
     trace(bc, coast);
     bc.stroke();
 
@@ -126,7 +119,7 @@ const dataUrl = await page.evaluate(
     oc.putImageData(img, 0, 0);
     return out.toDataURL("image/png");
   },
-  { W, H, land, borders, coast },
+  { W, H, land, coast },
 );
 
 await browser.close();

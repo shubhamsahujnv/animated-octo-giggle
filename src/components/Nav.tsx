@@ -33,26 +33,33 @@ export function Nav({ navRef }: { navRef: React.Ref<HTMLElement> }) {
         </a>
 
         <div className={s.pill}>
-          {NAV_LINKS.map((l) => (
+          {NAV_LINKS.filter((l) => !l.cta).map((l) => (
             <a key={l.label} className={s.link} href={l.href}>
               {l.label}
             </a>
           ))}
         </div>
 
-        <button
-          type="button"
-          className={`${s.menu} ${open ? s.open : ""}`}
-          aria-expanded={open}
-          aria-controls="nav-sheet"
-          onClick={() => setOpen((v) => !v)}
-        >
-          <span className={s.burger} aria-hidden="true">
-            <span />
-            <span />
-          </span>
-          menu
-        </button>
+        <div className={s.right}>
+          {NAV_LINKS.filter((l) => l.cta).map((l) => (
+            <a key={l.label} className={s.cta} href={l.href}>
+              {l.label}
+            </a>
+          ))}
+          <button
+            type="button"
+            className={`${s.menu} ${open ? s.open : ""}`}
+            aria-expanded={open}
+            aria-controls="nav-sheet"
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span className={s.burger} aria-hidden="true">
+              <span />
+              <span />
+            </span>
+            menu
+          </button>
+        </div>
       </nav>
 
       {open && (

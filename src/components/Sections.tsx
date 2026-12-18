@@ -148,13 +148,23 @@ const TOPICS = [
 
 const FOOTER_COLS = [
   {
-    title: "Platform",
+    title: "Workspace",
     links: [
-      ["Carbon accounting", "#platform"],
-      ["Baseline calculator", "#baseline"],
-      ["Add a project", "#eligibility"],
-      ["Credit opportunities", "#eligibility"],
-      ["Net-Low", "#netlow"],
+      ["Portfolio", "#/portfolio"],
+      ["GHG inventory", "#/inventory"],
+      ["Baseline calculator", "#/baseline"],
+      ["Documents", "#/documents"],
+      ["Permits & consents", "#/permits"],
+    ],
+  },
+  {
+    title: "Credits",
+    links: [
+      ["Add project", "#/add-project"],
+      ["Credit opportunities", "#/credit-opportunities"],
+      ["TGS review", "#/tgs-review"],
+      ["Methodology library", "#/methodology"],
+      ["How this works", "#/how-this-works"],
     ],
   },
   {

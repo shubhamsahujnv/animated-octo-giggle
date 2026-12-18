@@ -45,6 +45,42 @@ Logo: `public/tgs-cream.png` and `public/tgs-teal.png` are the site's own
 lockup mark, trimmed. `src/components/Logo.tsx` pairs the mark with the
 wordmark in Space Grotesk.
 
+## The workspace
+
+Everything behind `#/` is a second app: the modules from the product's tab
+bar, each on its own route, sharing one state.
+
+| Route | What it does |
+| --- | --- |
+| `#/portfolio` | Sites, their totals, intensity and evidence grade |
+| `#/inventory` | Scope 1/2/3 activity data against a country factor pack |
+| `#/baseline` | Calculated vs reported, intensity, and the screening checks |
+| `#/documents` | Evidence register, with a status you click through |
+| `#/add-project` | Capex, abatement, saving → payback and cost per tonne |
+| `#/credit-opportunities` | Scores the credit pathway 0–100 |
+| `#/tgs-review` | Readiness checks, then prepare the pack |
+| `#/permits` | Consents, authority and expiry |
+| `#/methodology` | The standards, the factor pack and the scoring model |
+| `#/how-this-works` | The four steps, and the button that clears everything |
+
+- **Hash routes, not history routes.** `#/inventory` deep-links correctly from
+  any static host, including one that cannot rewrite unknown paths.
+- **Lazy-loaded.** The workspace is a separate chunk, so a visitor who only
+  reads the marketing page never downloads it.
+- **State lives in `localStorage`** under `tgs.workspace.v1`, shared across
+  routes via `useSyncExternalStore`. There is no account and no server —
+  nothing typed into it leaves the device, and every page says so.
+- **The numbers connect.** Evidence grade on an inventory line feeds the
+  site's evidence share; that share is 15 of the 100 points in the credit
+  score, and it is not a slider. The data-quality haircut (×1 metered down to
+  ×0.78 proxy) multiplies the result.
+- **Factors are indicative** public reference values in `src/app/factors.ts`,
+  with the source named per line, so the calculators work out of the box.
+  They are not a licensed pack, and the UI says that on every screen that
+  uses them.
+- **The scoring model is open** — `src/app/scoring.ts` holds the five criteria,
+  their weights and the bands, and the Methodology library renders them.
+
 ## The planet
 
 `src/lib/globe.ts` + `src/lib/shaders.ts`.
@@ -57,7 +93,7 @@ wordmark in Space Grotesk.
   | --- | --- | --- |
   | R | land coverage | the coastline, and the barren/ocean split |
   | G | land blurred wide | the continental shelf, so the sea deepens offshore |
-  | B | coastline + national borders | the hairlines that make it read as a map |
+  | B | coastline | a hairline that keeps the edge of the land crisp |
 
   Land coverage is also read back on the CPU into an `aLand` vertex attribute,
   so continents stand proud of the sea without needing a vertex texture fetch.
@@ -123,6 +159,13 @@ src/components/Hero.tsx        hero layout + the GSAP intro timeline
 src/components/Nav.tsx         glass pill nav + mobile sheet
 src/components/Cursor.tsx      custom arrow cursor
 src/components/Sections.tsx    everything below the hero
+src/app/routes.ts              the workspace tab bar, in order
+src/app/useRoute.ts            the hash router
+src/app/store.ts               workspace state, localStorage-backed
+src/app/factors.ts             indicative emission factors (India / US)
+src/app/scoring.ts             the 0–100 credit scoring model
+src/app/AppShell.tsx           workspace chrome: tab bar + footer
+src/app/pages/*                one file per module
 ```
 
 ## Editing content

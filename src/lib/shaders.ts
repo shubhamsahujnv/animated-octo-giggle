@@ -5,7 +5,7 @@
 
      R  land coverage          → the coastline
      G  land blurred wide      → continental shelf, so the sea deepens offshore
-     B  coastline + borders    → the hairlines that make it read as a map
+     B  coastline, hairline     → crisp coasts (no political borders)
 
    Ashima's 3D simplex noise (MIT) is still here, but only for surface grain:
    the shape of the world is real, the texture on it is procedural. */
@@ -192,7 +192,7 @@ void main() {
   ice *= mix(0.55, 1.0, land);
   col = mix(col, vec3(0.7157, 0.8469, 0.7913), clamp(ice, 0.0, 1.0) * 0.88);
 
-  // Coastlines and borders, drawn as hairlines so the map stays readable.
+  // Coastline hairline, just enough to keep the edge of the land crisp.
   col = mix(col, vec3(0.3968, 0.7157, 0.5395), clamp(lines, 0.0, 1.0) * uLines);
 
   // Lighting

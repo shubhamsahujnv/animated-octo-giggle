@@ -1,4 +1,4 @@
-export type NavLink = { label: string; href: string };
+export type NavLink = { label: string; href: string; cta?: boolean };
 
 export const NAV_LINKS: NavLink[] = [
   { label: "Platform", href: "#platform" },
@@ -8,4 +8,6 @@ export const NAV_LINKS: NavLink[] = [
   { label: "Process", href: "#process" },
   { label: "Journal", href: "#journal" },
   { label: "Contact", href: "#contact" },
+  // Into the workspace, which is its own app behind the marketing page.
+  { label: "Open workspace", href: "#/portfolio", cta: true },
 ];

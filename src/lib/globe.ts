@@ -178,7 +178,7 @@ export function createGlobe(
     uRestore: { value: 0 },
     uTime: { value: 0 },
     uOctaves: { value: 5 },
-    uLines: { value: 0.34 },
+    uLines: { value: 0.22 },
     uLight: { value: new THREE.Vector3(0.75, 0.55, 0.78).normalize() },
   };
 
@@ -286,8 +286,8 @@ export function createGlobe(
     baseY = narrow ? -0.56 : -0.8;
 
     uniforms.uOctaves.value = narrow || dpr > 1.5 ? 4 : 5;
-    // Hairlines turn to mush on a small globe, so ease them off.
-    uniforms.uLines.value = narrow ? 0.2 : 0.34;
+    // The coast hairline turns to mush on a small globe, so ease it off.
+    uniforms.uLines.value = narrow ? 0.12 : 0.22;
     lastBlock = -1;
   }
   layout();
