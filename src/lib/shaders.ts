@@ -1,5 +1,14 @@
-/* Shared GLSL. Ashima's 3D simplex noise (MIT) powers the continent field,
-   so the planet needs no texture downloads at all. */
+/* Shared GLSL.
+
+   Geography comes from a baked equirectangular texture (Natural Earth, public
+   domain — see scripts/make-earth-texture.mjs), packed three ways:
+
+     R  land coverage          → the coastline
+     G  land blurred wide      → continental shelf, so the sea deepens offshore
+     B  coastline + borders    → the hairlines that make it read as a map
+
+   Ashima's 3D simplex noise (MIT) is still here, but only for surface grain:
+   the shape of the world is real, the texture on it is procedural. */
 
 export const SIMPLEX3D = /* glsl */ `
 vec3 mod289(vec3 x){ return x - floor(x * (1.0 / 289.0)) * 289.0; }
@@ -65,9 +74,9 @@ float snoise(vec3 v) {
 }
 `;
 
-/* Landmass field. Ridged low frequencies make coherent continents; the higher
-   octaves break the coastline up so it never reads as noise-on-a-ball. */
-export const CONTINENTS = /* glsl */ `
+/* Surface grain. Octaves of simplex give land its mottling and the sea its
+   sheen; neither decides where anything is. */
+export const NOISE_FIELD = /* glsl */ `
 float fbm(vec3 p, int octaves) {
   float sum = 0.0;
   float amp = 0.5;
@@ -81,17 +90,12 @@ float fbm(vec3 p, int octaves) {
   }
   return sum / max(norm, 0.0001);
 }
-
-float continentField(vec3 n, int octaves) {
-  vec3 p = n * 1.45 + vec3(11.3, 4.7, 21.9);
-  float base = fbm(p, octaves);
-  float warp = fbm(n * 2.9 + vec3(5.2, 1.3, 9.4), 2);
-  return base * 0.78 + warp * 0.22;
-}
 `;
 
 export const GLOBE_VERT = /* glsl */ `
-uniform float uTime;
+// Land coverage per vertex, sampled off the Earth texture on the CPU so the
+// relief is real without needing a vertex texture fetch.
+attribute float aLand;
 
 varying vec2 vUv;
 varying vec3 vNormalW;
@@ -99,18 +103,15 @@ varying vec3 vViewDir;
 varying vec3 vSphere;
 
 ${SIMPLEX3D}
-${CONTINENTS}
+${NOISE_FIELD}
 
 void main() {
   vUv = uv;
   vec3 n = normalize(position);
   vSphere = n;
 
-  float field = continentField(n, 4);
-  float land = smoothstep(0.098, 0.148, field);
-
-  // Relief: land rises, shelves dip slightly so coastlines catch the light.
-  float relief = land * 0.022 + fbm(n * 7.3, 3) * land * 0.012;
+  // Continents stand a little proud of the sea, with ranges worked into them.
+  float relief = aLand * 0.014 + fbm(n * 7.3, 3) * aLand * 0.013;
   vec3 displaced = position + n * relief;
 
   vec4 worldPos = modelMatrix * vec4(displaced, 1.0);
@@ -124,10 +125,12 @@ void main() {
 export const GLOBE_FRAG = /* glsl */ `
 precision highp float;
 
+uniform sampler2D uEarth;
 uniform sampler2D uMask;
 uniform float uRestore;
 uniform float uTime;
 uniform float uOctaves;
+uniform float uLines;
 uniform vec3 uLight;
 
 varying vec2 vUv;
@@ -136,15 +139,16 @@ varying vec3 vViewDir;
 varying vec3 vSphere;
 
 ${SIMPLEX3D}
-${CONTINENTS}
+${NOISE_FIELD}
 
 void main() {
   vec3 n = normalize(vNormalW);
   int oct = int(uOctaves);
 
-  float field = continentField(vSphere, oct);
-  float land = smoothstep(0.100, 0.145, field);
-  float shore = smoothstep(0.045, 0.100, field) * (1.0 - smoothstep(0.100, 0.185, field));
+  vec3 geo = texture2D(uEarth, vUv).rgb;
+  float land = smoothstep(0.32, 0.62, geo.r);
+  float shelf = geo.g;
+  float lines = geo.b;
 
   float grain = fbm(vSphere * 16.0, 3) * 0.5 + 0.5;
   float coarse = fbm(vSphere * 5.0, 2) * 0.5 + 0.5;
@@ -153,19 +157,26 @@ void main() {
   float painted = texture2D(uMask, vUv).r;
   float green = clamp(max(painted, uRestore * land), 0.0, 1.0);
 
-  // Ocean
-  float depth = smoothstep(-0.30, 0.100, field);
-  vec3 ocean = mix(vec3(0.0009, 0.0284, 0.0296), vec3(0.0033, 0.0931, 0.0823), depth);
-  ocean = mix(ocean, vec3(0.0130, 0.1946, 0.1529), shore * 0.8);
+  // Sea: deep ocean lifts to a shelf as it nears a coast, then breaks on it.
+  float rise = smoothstep(0.04, 0.82, shelf);
+  vec3 ocean = mix(vec3(0.0012, 0.0203, 0.0242), vec3(0.0030, 0.0782, 0.0844), rise);
+  ocean = mix(ocean, vec3(0.0070, 0.1620, 0.1441), smoothstep(0.45, 0.98, shelf) * 0.85);
+  float surf = smoothstep(0.80, 1.0, shelf) * (1.0 - land);
+  ocean = mix(ocean, vec3(0.0409, 0.3916, 0.2961), surf * 0.45);
+  ocean += vec3(0.0030, 0.0180, 0.0160) * (grain - 0.5) * 0.6;
 
-  // Land: dust → canopy
-  vec3 barrenLo = vec3(0.0452, 0.0369, 0.0252);
-  vec3 barrenHi = vec3(0.2918, 0.2122, 0.1170);
-  vec3 barren = mix(barrenLo, barrenHi, coarse * 0.75 + grain * 0.25);
+  // Land: scorched dust → canopy, with a dry belt over the tropics.
+  float lat = abs(vSphere.y);
+  float dry = exp(-pow((lat - 0.42) / 0.16, 2.0));
+  vec3 barrenLo = mix(vec3(0.0513, 0.0395, 0.0252), vec3(0.1800, 0.1300, 0.0620), dry * 0.7);
+  vec3 barrenHi = mix(vec3(0.3325, 0.2423, 0.1221), vec3(0.4508, 0.3231, 0.1470), dry * 0.7);
+  vec3 barren = mix(barrenLo, barrenHi, coarse * 0.72 + grain * 0.28);
 
-  vec3 lushLo = vec3(0.0086, 0.0685, 0.0331);
-  vec3 lushHi = vec3(0.1144, 0.4793, 0.1714);
+  vec3 lushLo = vec3(0.0060, 0.0648, 0.0284);
+  vec3 lushHi = vec3(0.1070, 0.4793, 0.1620);
   vec3 lush = mix(lushLo, lushHi, coarse * 0.6 + grain * 0.4);
+  // Nothing grows a rainforest on the ice.
+  lush = mix(lush, vec3(0.1559, 0.2122, 0.1683), smoothstep(0.66, 0.86, lat));
 
   vec3 landCol = mix(barren, lush, smoothstep(0.02, 0.46, green));
 
@@ -175,15 +186,24 @@ void main() {
 
   vec3 col = mix(ocean, landCol, land);
 
+  // Polar ice, over land and sea alike.
+  // Pack ice has no hard edge, and there is more of it over land than sea.
+  float ice = smoothstep(0.885, 0.995, lat) * (0.45 + 0.55 * coarse);
+  ice *= mix(0.55, 1.0, land);
+  col = mix(col, vec3(0.7157, 0.8469, 0.7913), clamp(ice, 0.0, 1.0) * 0.88);
+
+  // Coastlines and borders, drawn as hairlines so the map stays readable.
+  col = mix(col, vec3(0.3968, 0.7157, 0.5395), clamp(lines, 0.0, 1.0) * uLines);
+
   // Lighting
   vec3 L = normalize(uLight);
   float diff = max(dot(n, L), 0.0);
   float wrap = max(dot(n, L) * 0.5 + 0.5, 0.0);
-  col *= 0.30 + 0.80 * diff + 0.16 * wrap;
+  col *= 0.32 + 0.80 * diff + 0.16 * wrap;
 
   // Specular glint on water only
   vec3 H = normalize(L + vViewDir);
-  float spec = pow(max(dot(n, H), 0.0), 48.0) * (1.0 - land) * 0.5;
+  float spec = pow(max(dot(n, H), 0.0), 64.0) * (1.0 - land) * 0.38;
   col += vec3(0.3968, 0.7835, 0.7157) * spec;
 
   // Atmospheric rim

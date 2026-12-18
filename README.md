@@ -47,12 +47,31 @@ wordmark in Space Grotesk.
 
 ## The planet
 
-`src/lib/globe.ts` + `src/lib/shaders.ts`. Everything is procedural — there is
-not a single texture to download.
+`src/lib/globe.ts` + `src/lib/shaders.ts`.
 
-- **Continents** come from 3D simplex noise (Ashima, MIT) warped by a second
-  noise field, thresholded into land, and displaced in the vertex shader so
-  coastlines catch the light.
+- **The world is the real one.** `src/assets/earth-mask.webp` is a 2048×1024
+  equirectangular map baked from Natural Earth (public domain) by
+  `scripts/make-earth-texture.mjs`, with three channels packed into it:
+
+  | channel | holds | used for |
+  | --- | --- | --- |
+  | R | land coverage | the coastline, and the barren/ocean split |
+  | G | land blurred wide | the continental shelf, so the sea deepens offshore |
+  | B | coastline + national borders | the hairlines that make it read as a map |
+
+  Land coverage is also read back on the CPU into an `aLand` vertex attribute,
+  so continents stand proud of the sea without needing a vertex texture fetch.
+  Re-bake with `npm run map`. That needs Playwright, whose headless Chromium
+  does the rasterising (`PLAYWRIGHT_PATH=… npm run map` if it lives outside the
+  project), and ImageMagick for the lossless WebP encode. The result is
+  committed, so the site itself never touches either.
+- **Everything else is procedural** — simplex noise (Ashima, MIT) gives the
+  land its mottling, a dry belt over the tropics, ice toward the poles and the
+  sheen on the water. The shape of the world is real; the texture on it is not.
+- **The spin is not uniform.** A third of the globe is open Pacific, so the
+  rotation eases over the continents and crosses the water faster. It never
+  reverses — `spin + 0.5·sin(spin − 1.25)` has a derivative between 0.5 and
+  1.5.
 - **Regeneration** is a painted mask. The cursor is raycast onto the sphere,
   the hit UV becomes a brush stamp in a 512×256 mask canvas, and each stamp
   decays as `strength × e^(−age / 1.9s)`. The mask is rebuilt from the stamp
@@ -94,13 +113,15 @@ index.html                     fonts, meta, favicons
 public/tgs-*.png               the TGS mark (cream for dark, teal for light)
 src/styles/tokens.css          every colour, type and spacing token
 src/styles/global.css          reset, cursor, shared scroll reveal
+src/assets/earth-mask.webp     baked Natural Earth map (land / shelf / borders)
+scripts/make-earth-texture.mjs re-bakes that map from the world-atlas data
 src/lib/shaders.ts             GLSL: simplex noise, planet, atmosphere
 src/lib/globe.ts               three.js scene, regeneration mask, pixelation
 src/lib/useReveal.ts           IntersectionObserver stagger for sections
 src/lib/useReducedMotion.ts    media-query hooks
 src/components/Hero.tsx        hero layout + the GSAP intro timeline
 src/components/Nav.tsx         glass pill nav + mobile sheet
-src/components/Cursor.tsx      custom cursor disc
+src/components/Cursor.tsx      custom arrow cursor
 src/components/Sections.tsx    everything below the hero
 ```
 

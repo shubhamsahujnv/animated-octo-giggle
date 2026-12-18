@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "map": "node scripts/make-earth-texture.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",
@@ -22,7 +23,9 @@
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "oxlint": "^1.97.0",
+    "topojson-client": "^3.1.0",
     "typescript": "~7.0.2",
-    "vite": "^8.4.3"
+    "vite": "^8.4.3",
+    "world-atlas": "^2.0.2"
   }
 }

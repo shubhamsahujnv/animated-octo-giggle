@@ -27,8 +27,19 @@ const REST_EVERY = 0.05;
 const RESTORE_CAP = 0.34;
 const RESTORE_PER_STAMP = 0.0016;
 
+/** Base spin, radians per second. */
+const SPIN = 0.045;
+/** How much the spin eases over land and hurries over the Pacific. */
+const SPIN_SHAPE = 0.5;
+/** Phase of the fastest point, tuned to the middle of the empty Pacific. */
+const SPIN_FAST_AT = 1.25;
+
 const CAMERA_Z = 3.15;
 const GLOBE_RADIUS = 1;
+
+/** Downscale used when reading the Earth map back for per-vertex relief. */
+const RELIEF_W = 1024;
+const RELIEF_H = 512;
 
 type Stamp = { x: number; y: number; strength: number; born: number };
 
@@ -76,10 +87,41 @@ function makeDot(size: number): HTMLCanvasElement {
   return c;
 }
 
+/** Reads land coverage out of the Earth map, once, into a vertex attribute.
+ *  Cheaper and more portable than a vertex texture fetch, and the geometry
+ *  never changes, so it only has to happen at build time. */
+function bakeLandAttribute(
+  geo: THREE.SphereGeometry,
+  image: CanvasImageSource,
+): THREE.BufferAttribute {
+  const uv = geo.getAttribute("uv");
+  const land = new Float32Array(uv.count);
+
+  const c = document.createElement("canvas");
+  c.width = RELIEF_W;
+  c.height = RELIEF_H;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return new THREE.BufferAttribute(land, 1);
+
+  ctx.drawImage(image, 0, 0, RELIEF_W, RELIEF_H);
+  const px = ctx.getImageData(0, 0, RELIEF_W, RELIEF_H).data;
+
+  for (let i = 0; i < uv.count; i++) {
+    const u = uv.getX(i);
+    const v = uv.getY(i);
+    const x = Math.min(RELIEF_W - 1, Math.max(0, Math.round(u * (RELIEF_W - 1))));
+    // The texture is sampled flipped, so the attribute has to match.
+    const y = Math.min(RELIEF_H - 1, Math.max(0, Math.round((1 - v) * (RELIEF_H - 1))));
+    land[i] = px[(y * RELIEF_W + x) * 4] / 255;
+  }
+
+  return new THREE.BufferAttribute(land, 1);
+}
+
 export function createGlobe(
   canvas: HTMLCanvasElement,
   host: HTMLElement,
-  opts: { reducedMotion: boolean; fullCanopy: boolean },
+  opts: { reducedMotion: boolean; fullCanopy: boolean; earth: THREE.Texture },
 ): GlobeHandle {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -120,15 +162,36 @@ export function createGlobe(
   const globeGroup = new THREE.Group();
   scene.add(globeGroup);
 
+  const earth = opts.earth;
+  earth.colorSpace = THREE.NoColorSpace; // packed data, not a picture
+  earth.wrapS = THREE.RepeatWrapping;
+  earth.wrapT = THREE.ClampToEdgeWrapping;
+  earth.minFilter = THREE.LinearMipmapLinearFilter;
+  earth.magFilter = THREE.LinearFilter;
+  earth.generateMipmaps = true;
+  earth.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  earth.needsUpdate = true;
+
   const uniforms = {
+    uEarth: { value: earth },
     uMask: { value: maskTexture },
     uRestore: { value: 0 },
     uTime: { value: 0 },
     uOctaves: { value: 5 },
+    uLines: { value: 0.34 },
     uLight: { value: new THREE.Vector3(0.75, 0.55, 0.78).normalize() },
   };
 
   const globeGeo = new THREE.SphereGeometry(GLOBE_RADIUS, 192, 128);
+  const earthImage = earth.image as CanvasImageSource | undefined;
+  if (earthImage) {
+    globeGeo.setAttribute("aLand", bakeLandAttribute(globeGeo, earthImage));
+  } else {
+    globeGeo.setAttribute(
+      "aLand",
+      new THREE.BufferAttribute(new Float32Array(globeGeo.getAttribute("uv").count), 1),
+    );
+  }
   const globeMat = new THREE.ShaderMaterial({
     vertexShader: GLOBE_VERT,
     fragmentShader: GLOBE_FRAG,
@@ -188,7 +251,7 @@ export function createGlobe(
     size: 0.022,
     map: moteTex,
     transparent: true,
-    opacity: 0.8,
+    opacity: 0.52,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     sizeAttenuation: true,
@@ -223,6 +286,8 @@ export function createGlobe(
     baseY = narrow ? -0.56 : -0.8;
 
     uniforms.uOctaves.value = narrow || dpr > 1.5 ? 4 : 5;
+    // Hairlines turn to mush on a small globe, so ease them off.
+    uniforms.uLines.value = narrow ? 0.2 : 0.34;
     lastBlock = -1;
   }
   layout();
@@ -364,11 +429,17 @@ export function createGlobe(
     uniforms.uRestore.value = opts.fullCanopy ? 1 : restored;
 
     if (!opts.reducedMotion) {
-      globeGroup.rotation.y = nowSeconds * 0.045;
+      // A third of the globe is open Pacific. The spin never reverses, it just
+      // lingers over the continents and crosses the water a little faster.
+      const spin = nowSeconds * SPIN;
+      globeGroup.rotation.y =
+        spin +
+        SPIN_SHAPE * (Math.sin(spin - SPIN_FAST_AT) + Math.sin(SPIN_FAST_AT));
       motes.rotation.y = -nowSeconds * 0.11;
       globeGroup.rotation.x = Math.sin(nowSeconds * 0.17) * 0.035 - 0.12;
     } else {
-      globeGroup.rotation.y = 0.6;
+      // Parked over the Americas rather than the open Pacific.
+      globeGroup.rotation.y = -0.3;
       globeGroup.rotation.x = -0.12;
     }
 

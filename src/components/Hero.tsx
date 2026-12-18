@@ -2,7 +2,9 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import s from "./Hero.module.css";
 import { Nav } from "./Nav";
+import * as THREE from "three";
 import { createGlobe, type GlobeHandle } from "../lib/globe";
+import earthMapUrl from "../assets/earth-mask.webp";
 
 /* ── Motion constants (seconds) ───────────────────────────────────────── */
 const COUNT_TO_100 = 0.8;
@@ -108,24 +110,39 @@ export function Hero() {
     const boot = async () => {
       try {
         await Promise.all([
-          document.fonts.load('italic 400 1em "Instrument Serif"'),
-          document.fonts.load('400 1em "Instrument Sans"'),
-          document.fonts.load('500 1em "Instrument Sans"'),
-          document.fonts.load('600 1em "Instrument Sans"'),
+          document.fonts.load('700 1em "Space Grotesk"'),
+          document.fonts.load('400 1em "DM Sans"'),
+          document.fonts.load('500 1em "DM Sans"'),
+          document.fonts.load('500 1em "IBM Plex Mono"'),
         ]);
       } catch {
         /* Fonts are a nicety — never block the page on them. */
       }
       if (cancelled) return;
-      bump(0.42);
+      bump(0.3);
+
+      // The world map is the one real download the hero waits on.
+      let earth: THREE.Texture | null = null;
+      try {
+        earth = await new THREE.TextureLoader().loadAsync(earthMapUrl);
+      } catch (err) {
+        console.error("[greensolve] world map unavailable:", err);
+      }
+      if (cancelled) {
+        earth?.dispose();
+        return;
+      }
+      bump(0.58);
 
       // Let the browser paint the counter before the heavy WebGL init.
       await new Promise((r) => requestAnimationFrame(() => r(null)));
       if (cancelled) return;
 
       try {
-        globe = createGlobe(canvas, hero, { reducedMotion, fullCanopy });
-        globe.compile();
+        globe = earth
+          ? createGlobe(canvas, hero, { reducedMotion, fullCanopy, earth })
+          : null;
+        globe?.compile();
       } catch (err) {
         console.error("[greensolve] WebGL unavailable:", err);
         globe = null;
