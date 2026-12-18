@@ -2,13 +2,8 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: calc(40 * var(--u));
-  height: calc(40 * var(--u));
-  min-width: 26px;
-  min-height: 26px;
-  border-radius: 50%;
-  background: var(--cursor);
-  backdrop-filter: blur(4px);
+  width: 26px;
+  height: 30px;
   pointer-events: none;
   z-index: 999;
   opacity: 0;
@@ -20,8 +15,91 @@
   opacity: 1;
 }
 
+.arrow {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform-origin: 14% 10%;
+  transition:
+    transform 260ms var(--ease),
+    filter 260ms var(--ease);
+  filter: drop-shadow(0 2px 6px rgba(1, 31, 30, 0.45));
+}
+
+.arrow .fill {
+  fill: var(--tgs-gold);
+  transition: fill 220ms var(--ease);
+}
+
+.arrow .edge {
+  stroke: var(--tgs-teal);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+/* Over a link or button: the arrow leans in and lights up. */
+.link .arrow {
+  transform: scale(1.38) rotate(-14deg);
+  filter: drop-shadow(0 0 12px rgba(226, 255, 77, 0.55));
+}
+
+/* Over the hero planet: a soft brush ring shows the regeneration radius. */
+.ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 255, 77, 0.55);
+  background: radial-gradient(circle, rgba(226, 255, 77, 0.14), transparent 68%);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 320ms var(--ease),
+    transform 320ms var(--ease);
+}
+
+.paint .ring {
+  opacity: 1;
+  transform: scale(1);
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+/* On the light "How it works" band the gold needs no shadow to separate. */
+.onLight .arrow {
+  filter: drop-shadow(0 1px 3px rgba(2, 64, 61, 0.3));
+}
+
+.onLight .arrow .fill {
+  fill: var(--tgs-teal);
+}
+
+.onLight .arrow .edge {
+  stroke: var(--bg-light);
+}
+
 @media (hover: none), (pointer: coarse) {
   .cursor {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow,
+  .ring {
+    transition: none;
+  }
+
+  .paint .ring {
+    animation: none;
   }
 }

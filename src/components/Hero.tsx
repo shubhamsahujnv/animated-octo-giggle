@@ -286,6 +286,21 @@ export function Hero() {
       raf = requestAnimationFrame(frame);
     };
 
+    /* ── Scroll parallax ──────────────────────────────────────────────── */
+    let scrollRaf = 0;
+    const applyScroll = () => {
+      scrollRaf = 0;
+      const p = Math.min(1, Math.max(0, window.scrollY / Math.max(window.innerHeight, 1)));
+      hero.style.setProperty("--exit", p.toFixed(4));
+      globe?.setScroll(p);
+    };
+    const onScroll = () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(applyScroll);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    applyScroll();
+
     /* ── Pointer ──────────────────────────────────────────────────────── */
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
@@ -303,6 +318,8 @@ export function Hero() {
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("mouseout", onLeave);
       ro?.disconnect();
@@ -313,7 +330,7 @@ export function Hero() {
   }, []);
 
   return (
-    <section className={s.hero} id="top" ref={heroRef}>
+    <section className={s.hero} id="top" ref={heroRef} data-cursor="paint">
       <canvas className={s.canvas} ref={canvasRef} aria-hidden="true" />
       <div className={s.vignette} aria-hidden="true" />
 

@@ -49,16 +49,41 @@
 }
 
 .link {
+  position: relative;
   font-size: var(--nav-size);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1;
   white-space: nowrap;
-  transition: opacity 200ms var(--ease);
+  transition: color 200ms var(--ease);
+}
+
+.link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.45em;
+  height: 1px;
+  background: var(--tgs-gold);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 320ms var(--ease);
 }
 
 .link:hover {
-  opacity: 0.6;
+  color: var(--tgs-gold);
+}
+
+.link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link::after {
+    transition: none;
+  }
 }
 
 .menu {

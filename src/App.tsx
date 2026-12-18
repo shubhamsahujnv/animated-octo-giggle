@@ -1,4 +1,5 @@
 import { Hero } from "./components/Hero";
+import { ScrollProgress } from "./components/ScrollProgress";
 import {
   CallToAction,
   Eligibility,
@@ -17,6 +18,7 @@ export default function App() {
       <a className="sr-only" href="#platform">
         Skip to content
       </a>
+      <ScrollProgress />
       <Hero />
       <main>
         <Marquee />

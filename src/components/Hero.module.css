@@ -15,6 +15,34 @@
   pointer-events: none;
   z-index: 1;
   image-rendering: pixelated;
+  opacity: calc(1 - var(--exit, 0) * 0.95);
+}
+
+/* Everything in the hero drifts up and clears as the page scrolls past it. */
+.kicker,
+.headline,
+.lead,
+.badges,
+.action,
+.hint,
+.bottomBar {
+  translate: 0 calc(var(--exit, 0) * -72px);
+  will-change: translate;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas,
+  .kicker,
+  .headline,
+  .lead,
+  .badges,
+  .action,
+  .hint,
+  .bottomBar {
+    translate: none;
+    opacity: 1;
+  }
 }
 
 .vignette {

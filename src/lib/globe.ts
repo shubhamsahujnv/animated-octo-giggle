@@ -34,6 +34,8 @@ type Stamp = { x: number; y: number; strength: number; born: number };
 
 export type GlobeHandle = {
   render: (nowSeconds: number, zoom: number, pixelBlock: number) => void;
+  /** 0 while the hero fills the screen, 1 once it has scrolled away. */
+  setScroll: (progress: number) => void;
   resize: () => void;
   setPointer: (clientX: number, clientY: number) => void;
   clearPointer: () => void;
@@ -202,6 +204,9 @@ export function createGlobe(
   let cssH = 1;
   let dpr = 1;
   let lastBlock = -1;
+  let baseScale = 1;
+  let baseY = 0;
+  let scroll = 0;
 
   function layout() {
     const rect = host.getBoundingClientRect();
@@ -214,8 +219,8 @@ export function createGlobe(
 
     const narrow = cssW < 1024;
     // The planet sits low, cropped by the fold, so the headline keeps clear sky.
-    globeGroup.scale.setScalar(narrow ? 0.62 : 0.88);
-    globeGroup.position.y = narrow ? -0.56 : -0.80;
+    baseScale = narrow ? 0.62 : 0.88;
+    baseY = narrow ? -0.56 : -0.8;
 
     uniforms.uOctaves.value = narrow || dpr > 1.5 ? 4 : 5;
     lastBlock = -1;
@@ -339,10 +344,21 @@ export function createGlobe(
   }
 
   /* ── Frame ──────────────────────────────────────────────────────────── */
+  function setScroll(progress: number) {
+    scroll = Math.min(1, Math.max(0, progress));
+  }
+
   function render(nowSeconds: number, zoom: number, pixelBlock: number) {
     if (cssW <= 0 || cssH <= 0) return;
+    // Nothing to draw once the hero is off screen.
+    if (scroll >= 1) return;
 
     paint(nowSeconds);
+
+    // The planet sinks and recedes as the page scrolls past the hero.
+    const ease = scroll * scroll;
+    globeGroup.scale.setScalar(baseScale * (1 - ease * 0.22));
+    globeGroup.position.y = baseY - ease * 0.55;
 
     uniforms.uTime.value = nowSeconds;
     uniforms.uRestore.value = opts.fullCanopy ? 1 : restored;
@@ -391,6 +407,7 @@ export function createGlobe(
 
   return {
     render,
+    setScroll,
     resize: layout,
     setPointer,
     clearPointer,

@@ -1,6 +1,8 @@
 import { useCallback, useRef } from "react";
 import s from "./Sections.module.css";
 import { useReveal } from "../lib/useReveal";
+import { useMagnetic } from "../lib/useMagnetic";
+import { Counter } from "./Counter";
 import { Logo } from "./Logo";
 
 /* ── Content ──────────────────────────────────────────────────────────── */
@@ -79,34 +81,47 @@ const STEPS = [
   },
 ];
 
-const STATS = [
+const STATS: {
+  value: string;
+  count?: number;
+  sup?: string;
+  label: string;
+}[] = [
   { value: "1–3", label: "Emission scopes captured in a single connected inventory" },
-  { value: "15", label: "Scope 3 categories covered, not just the convenient ones" },
-  { value: "2", label: "Full factor packs maintained for India and the United States" },
+  { value: "15", count: 15, label: "Scope 3 categories covered, not just the convenient ones" },
+  { value: "2", count: 2, label: "Full factor packs maintained for India and the United States" },
   { value: "AR6", sup: "IPCC", label: "100-year global warming potentials throughout" },
 ];
 
 const BANDS = [
   {
     score: "70–100",
+    from: 70,
+    to: 100,
     name: "Likely eligible",
     note: "A clear methodology fits, the baseline is defensible and additionality holds up.",
     tone: "high",
   },
   {
     score: "45–69",
+    from: 45,
+    to: 69,
     name: "Conditionally eligible",
     note: "A pathway exists, but monitoring, consent or data gaps need closing first.",
     tone: "mid",
   },
   {
     score: "20–44",
+    from: 20,
+    to: 44,
     name: "Unlikely eligible",
     note: "The project abates real emissions, yet the credit case is weak as scoped.",
     tone: "low",
   },
   {
     score: "0–19",
+    from: 0,
+    to: 19,
     name: "No pathway found",
     note: "No approved methodology covers it today. We say so, instead of billing you to find out.",
     tone: "low",
@@ -189,11 +204,13 @@ function ArrowIcon() {
 
 function SectionHead({
   eyebrow,
-  title,
+  lead,
+  trail,
   deck,
 }: {
   eyebrow: string;
-  title: React.ReactNode;
+  lead: string;
+  trail: string;
   deck: string;
 }) {
   return (
@@ -202,8 +219,13 @@ function SectionHead({
         <p className={s.eyebrow} data-reveal>
           {eyebrow}
         </p>
-        <h2 className={s.h2} data-reveal>
-          {title}
+        <h2 className={s.h2}>
+          <span className={s.line} data-reveal="raw">
+            <span className={s.lineInner}>{lead}</span>
+          </span>
+          <span className={`${s.line} ${s.lineMuted}`} data-reveal="raw">
+            <span className={s.lineInner}>{trail}</span>
+          </span>
         </h2>
       </div>
       <p className={s.deck} data-reveal>
@@ -261,13 +283,8 @@ export function Platform() {
       <div className={s.inner}>
         <SectionHead
           eyebrow="The platform"
-          title={
-            <>
-              One platform.
-              <br />
-              <em>Five connected actions.</em>
-            </>
-          }
+          lead="One platform."
+          trail="Five connected actions."
           deck="Built for manufacturers that need clear calculations, connected actions and reviewable evidence — not another disconnected dashboard."
         />
         <div className={`${s.cards} ${s.cards5}`}>
@@ -296,17 +313,17 @@ export function Platform() {
 export function Process() {
   const ref = useReveal<HTMLElement>(110);
   return (
-    <section className={`${s.section} ${s.process}`} id="process" ref={ref}>
+    <section
+      className={`${s.section} ${s.process}`}
+      id="process"
+      ref={ref}
+      data-surface="light"
+    >
       <div className={s.inner}>
         <SectionHead
           eyebrow="How it works"
-          title={
-            <>
-              From raw data
-              <br />
-              <em>to verified action.</em>
-            </>
-          }
+          lead="From raw data"
+          trail="to verified action."
           deck="Four steps, one thread. Every number keeps its source, its factor and its reviewer from the first bill to the final report."
         />
         <div className={s.steps}>
@@ -335,7 +352,7 @@ export function Stats() {
           {STATS.map((st) => (
             <div className={s.stat} key={st.label} data-reveal>
               <span className={s.statValue}>
-                {st.value}
+                {st.count !== undefined ? <Counter to={st.count} /> : st.value}
                 {st.sup ? <sup>{st.sup}</sup> : null}
               </span>
               <span className={s.statLabel}>{st.label}</span>
@@ -354,13 +371,8 @@ export function Eligibility() {
       <div className={s.inner}>
         <SectionHead
           eyebrow="Credit opportunities"
-          title={
-            <>
-              Score a project
-              <br />
-              <em>before you fund it.</em>
-            </>
-          }
+          lead="Score a project"
+          trail="before you fund it."
           deck="Add a capex project and the calculator scores its credit pathway from 0 to 100, with the haircuts applied for estimated or proxy data."
         />
         <div className={s.bands}>
@@ -372,6 +384,16 @@ export function Eligibility() {
                 <p className={s.bandNote}>{b.note}</p>
               </div>
               <span className={s.bandDot} data-tone={b.tone} aria-hidden="true" />
+              <span
+                className={s.bandBar}
+                aria-hidden="true"
+                style={
+                  {
+                    "--from": `${b.from}%`,
+                    "--span": `${b.to - b.from}%`,
+                  } as React.CSSProperties
+                }
+              />
             </div>
           ))}
         </div>
@@ -391,13 +413,8 @@ export function Journal() {
       <div className={s.inner}>
         <SectionHead
           eyebrow="The Baseline Journal"
-          title={
-            <>
-              Field notes
-              <br />
-              <em>from the shop floor.</em>
-            </>
-          }
+          lead="Field notes"
+          trail="from the shop floor."
           deck="What we keep writing about: measurement that survives audit, credit eligibility before capex, and reporting across two regimes."
         />
         <div className={s.posts}>
@@ -421,13 +438,8 @@ export function Netlow() {
       <div className={s.inner}>
         <SectionHead
           eyebrow="Net-Low"
-          title={
-            <>
-              Reporting that
-              <br />
-              <em>reaches the floor.</em>
-            </>
-          }
+          lead="Reporting that"
+          trail="reaches the floor."
           deck="Targets set in a boardroom are met on a shop floor. Net-Low connects employees to measurable activities, collects the evidence, and feeds it straight back into company reporting."
         />
         <div className={s.cards}>
@@ -451,6 +463,7 @@ export function Netlow() {
 
 export function CallToAction() {
   const ref = useReveal<HTMLElement>(110);
+  const magnet = useMagnetic(0.22);
   return (
     <section className={`${s.section} ${s.cta}`} id="contact" ref={ref}>
       <div className={s.ctaInner}>
@@ -464,10 +477,14 @@ export function CallToAction() {
           and where your inventory is most likely to fail review.
         </p>
         <div className={s.ctaRow} data-reveal>
-          <a className={s.btn} href="mailto:info@thegreensolve.com?subject=Book%20a%20demo">
+          <a
+            className={s.btn}
+            href="mailto:info@thegreensolve.com?subject=Book%20a%20demo"
+            {...magnet}
+          >
             Book a demo
           </a>
-          <a className={`${s.btn} ${s.btnGhost}`} href="#platform">
+          <a className={`${s.btn} ${s.btnGhost}`} href="#platform" {...magnet}>
             Start carbon accounting
           </a>
         </div>

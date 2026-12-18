@@ -21,7 +21,10 @@ export function useReveal<T extends HTMLElement>(stagger = 90) {
       return;
     }
 
-    for (const el of targets) el.classList.add("reveal");
+    // `data-reveal="raw"` elements bring their own hidden state in CSS.
+    for (const el of targets) {
+      if (el.dataset.reveal !== "raw") el.classList.add("reveal");
+    }
 
     const timers = new Set<number>();
     const io = new IntersectionObserver(
